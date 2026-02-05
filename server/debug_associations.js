@@ -6,7 +6,7 @@ const fs = require('fs');
 
 const debugData = async () => {
     try {
-        await mongoose.connect(config.MONGO_URI || 'mongodb://localhost:27017/thadam');
+        await mongoose.connect(config.MONGO_URI);
         let output = '✅ Connected to MongoDB\n';
 
         const managers = await User.find({ role: 'manager' });

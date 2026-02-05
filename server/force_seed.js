@@ -6,7 +6,7 @@ const config = require('./config');
 
 const forceSeed = async () => {
     try {
-        await mongoose.connect(config.MONGO_URI || 'mongodb://localhost:27017/thadam');
+        await mongoose.connect(config.MONGO_URI);
         console.log('✅ Connected to MongoDB');
 
         const manager = await User.findOne({ role: 'manager' });

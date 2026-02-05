@@ -1,35 +1,36 @@
 const mongoose = require('mongoose');
 const User = require('./models/User');
-const Zone = require('./models/Zone');
+const Lot = require('./models/Lot');
+const Item = require('./models/Item');
 const config = require('./config');
 
-const debugDashboard = async () => {
+async function debugDashboard() {
     try {
-        await mongoose.connect(config.MONGO_URI || 'mongodb://localhost:27017/thadam');
-        console.log('✅ Connected to MongoDB');
+        await mongoose.connect(config.MONGO_URI);
+        console.log('Connected to DB');
 
         const managers = await User.find({ role: 'manager' });
-        console.log(`\n--- Managers (${managers.length}) ---`);
+        console.log(`Found ${managers.length} managers`);
+
         for (const m of managers) {
-            const zones = await Zone.find({ managerId: m._id });
-            const drivers = await User.find({ role: 'driver', managerId: m._id });
-
-            console.log(`Manager: ${m.name} (${m.email}) [ID: ${m._id}]`);
-            console.log(`- City: ${m.city}`);
-            console.log(`- Zones Count: ${zones.length}`);
-            console.log(`- Drivers Count: ${drivers.length}`);
-
-            if (zones.length > 0) {
-                console.log(`  - Zone Names: ${zones.map(z => z.name).join(', ')}`);
-            }
+            console.log(`Manager: ${m.name} (${m.email}), ZoneId: ${m.zoneId}`);
         }
 
+        const lots = await Lot.find({});
+        const output = [];
+        output.push(`--- DATA START ---`);
+        for (const l of lots) {
+            const items = await Item.find({ lotId: l._id });
+            output.push(`Lot ID: ${l._id} | Status: '${l.status}' | Zone: ${l.zoneId} | Items: ${items.length}`);
+        }
+        output.push(`--- DATA END ---`);
+        console.log(output.join('\n'));
+
     } catch (err) {
-        console.error('❌ Error:', err);
+        console.error(err);
     } finally {
-        await mongoose.disconnect();
-        process.exit();
+        await mongoose.connection.close();
     }
-};
+}
 
 debugDashboard();

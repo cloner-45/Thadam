@@ -5,7 +5,7 @@ const config = require('./config');
 
 const testRoutes = async () => {
     try {
-        await mongoose.connect(config.MONGO_URI || 'mongodb://localhost:27017/thadam');
+        await mongoose.connect(config.MONGO_URI);
 
         // 1. Find an Admin (or create one) for token
         let admin = await User.findOne({ role: 'admin' });
@@ -86,7 +86,7 @@ const testRoutes = async () => {
 
 const testPing = async () => {
     try {
-        await mongoose.connect(config.MONGO_URI || 'mongodb://localhost:27017/thadam');
+        await mongoose.connect(config.MONGO_URI);
         let admin = await User.findOne({ role: 'admin' });
         if (!admin) return console.log('No admin');
 

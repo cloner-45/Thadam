@@ -17,7 +17,7 @@ const sampleDeliveries = [
 
 const assignDeliveries = async () => {
     try {
-        await mongoose.connect(config.MONGO_URI || 'mongodb://localhost:27017/thadam');
+        await mongoose.connect(config.MONGO_URI);
         console.log('Connected to DB');
 
         // 1. Get all drivers

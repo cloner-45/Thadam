@@ -2,7 +2,14 @@ const jwt = require('jsonwebtoken');
 const config = require('../config');
 
 const auth = (req, res, next) => {
-    const token = req.header('x-auth-token');
+    let token = req.header('x-auth-token');
+
+    // Check for Authorization header (Bearer token)
+    const authHeader = req.header('Authorization');
+    if (!token && authHeader && authHeader.startsWith('Bearer ')) {
+        token = authHeader.split(' ')[1];
+    }
+
     if (!token) return res.status(401).json({ msg: 'No token, authorization denied' });
 
     try {

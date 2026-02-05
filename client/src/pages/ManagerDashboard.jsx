@@ -34,7 +34,7 @@ const ManagerDashboard = () => {
     const [mapError, setMapError] = useState(null);
     const [drivers, setDrivers] = useState([]);
     const [profile, setProfile] = useState(null);
-    const [unassignedLots, setUnassignedLots] = useState([]);
+    const [pendingItems, setPendingItems] = useState([]);
     const [zones, setZones] = useState([]);
     const [assignmentLogs, setAssignmentLogs] = useState(null);
     const [showLogsModal, setShowLogsModal] = useState(false);
@@ -69,16 +69,16 @@ const ManagerDashboard = () => {
 
     const fetchData = async () => {
         try {
-            const [driversRes, profileRes, lotsRes, zonesRes] = await Promise.all([
+            const [driversRes, profileRes, itemsRes, zonesRes] = await Promise.all([
                 axios.get(`${API_BASE}/api/manager/drivers`),
                 axios.get(`${API_BASE}/api/manager/profile`),
-                axios.get(`${API_BASE}/api/manager/unassigned-lots`),
+                axios.get(`${API_BASE}/api/manager/pending-items`),
                 axios.get(`${API_BASE}/api/manager/zones`)
             ]);
 
             setDrivers(driversRes.data || []);
             setProfile(profileRes.data || {});
-            setUnassignedLots(lotsRes.data || []);
+            setPendingItems(itemsRes.data || []);
             setZones(zonesRes.data || []);
 
             if (!selectedZoneId && zonesRes.data?.length > 0) {
@@ -247,25 +247,33 @@ const ManagerDashboard = () => {
                 ) : <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc' }}>Loading Map...</div>}
             </div>
 
-            {/* Unassigned Packages Section */}
+            {/* Pending Items Section */}
             <div style={{ marginBottom: '2rem' }}>
-                <h3 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Pending Deliveries ({unassignedLots.length})</h3>
-                {unassignedLots.length === 0 ? (
+                <h3 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Pending Deliveries ({pendingItems.length})</h3>
+                {pendingItems.length === 0 ? (
                     <div className="glass-card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
                         <CheckCircle size={48} style={{ marginBottom: '1rem', color: 'var(--accent-success)' }} />
-                        <p>All packages have been assigned!</p>
+                        <p>All packages have been delivered!</p>
                     </div>
                 ) : (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
-                        {unassignedLots.map(lot => (
-                            <div key={lot._id} className="glass-card" style={{ padding: '1rem', borderLeft: '4px solid orange' }}>
+                        {pendingItems.map(item => (
+                            <div key={item._id} className="glass-card" style={{ padding: '1rem', borderLeft: '4px solid orange' }}>
                                 <div className="flex space-between" style={{ marginBottom: '0.5rem' }}>
-                                    <span style={{ fontWeight: 700 }}>Lot #{lot._id.slice(-4)}</span>
+                                    <span style={{ fontWeight: 700 }}>{item.name}</span>
                                     <span className="badge badge-orange">Pending</span>
                                 </div>
                                 <div style={{ fontSize: '0.85rem', color: '#555', marginBottom: '0.5rem' }}>
-                                    <div className="flex space-between"><span>Zone:</span> <strong>{lot.zoneId?.name || 'Unknown'}</strong></div>
-                                    <div className="flex space-between"><span>Stops:</span> <strong>{lot.stopsCount || 5}</strong></div>
+                                    <div style={{ marginBottom: '0.4rem', color: 'var(--text-muted)' }}>{item.address}</div>
+                                    <div className="flex space-between" style={{ fontSize: '0.75rem', borderTop: '1px dashed #eee', paddingTop: '0.5rem' }}>
+                                        <span>Lot #{item.lotId?._id.slice(-4) || 'N/A'}</span>
+                                        <strong>{item.lotId?.zoneId?.name || 'Unknown Zone'}</strong>
+                                    </div>
+                                    {item.customerName && (
+                                        <div style={{ fontSize: '0.75rem', marginTop: '0.25rem', color: '#444' }}>
+                                            To: <strong>{item.customerName}</strong>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         ))}

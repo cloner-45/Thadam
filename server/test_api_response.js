@@ -5,7 +5,7 @@ const config = require('./config');
 
 const testApi = async () => {
     try {
-        await mongoose.connect(config.MONGO_URI || 'mongodb://localhost:27017/thadam');
+        await mongoose.connect(config.MONGO_URI);
 
         // 1. Find an Admin to login
         let admin = await User.findOne({ role: 'admin' });

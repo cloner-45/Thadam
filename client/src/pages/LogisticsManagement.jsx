@@ -97,6 +97,10 @@ const LogisticsManagement = ({ onBack }) => {
 
     const handleCreateItem = async (e) => {
         e.preventDefault();
+        if (!itemForm.lotId) {
+            alert('Please select a Lot first. Items must belong to a Lot.');
+            return;
+        }
         try {
             const token = localStorage.getItem('token');
             await axios.post('http://localhost:5000/api/logistics/item', itemForm, {
@@ -374,10 +378,14 @@ const LogisticsManagement = ({ onBack }) => {
                             <button onClick={() => setShowItemModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '8px', minWidth: '44px', minHeight: '44px' }}><X size={20} /></button>
                         </div>
                         <form onSubmit={handleCreateItem}>
-                            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>Lot</label>
-                            <select value={itemForm.lotId} onChange={e => setItemForm({ ...itemForm, lotId: e.target.value })} style={{ width: '100%', marginBottom: '0.75rem' }}>
-                                <option value="">None</option>
-                                {lots.map(l => (<option key={l._id} value={l._id}>Lot in {l.zoneId?.name || 'Unknown'}</option>))}
+                            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>Lot (Required)</label>
+                            <select required value={itemForm.lotId} onChange={e => setItemForm({ ...itemForm, lotId: e.target.value })} style={{ width: '100%', marginBottom: '0.75rem' }}>
+                                <option value="" disabled>Select a Lot</option>
+                                {lots.map(l => (
+                                    <option key={l._id} value={l._id}>
+                                        {l.zoneId?.name || 'Unknown Zone'} - {l.driverId?.name || 'Unassigned'} ({l.stopsCount} stops)
+                                    </option>
+                                ))}
                             </select>
 
                             <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem' }}>Product Name</label>

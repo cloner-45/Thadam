@@ -197,17 +197,58 @@ router.get('/requests', async (req, res) => {
     }
 });
 
+// Get all Pending Items (deliveries) for the manager
+router.get('/pending-items', async (req, res) => {
+    try {
+        const manager = await User.findById(req.user.id);
+
+        const items = await item.find({ status: 'pending' })
+            .populate({
+                path: 'lotId',
+                populate: { path: 'zoneId' },
+                select: 'zoneId driverId status' // include driverId to show if assigned
+            })
+            .lean();
+
+        // Filter items by Manager's Zone
+        let filteredItems = items;
+        if (manager.zoneId) {
+            filteredItems = items.filter(i =>
+                i.lotId &&
+                i.lotId.zoneId &&
+                i.lotId.zoneId._id.toString() === manager.zoneId.toString()
+            );
+        }
+
+        console.log(`[Pending Items] Manager: ${manager.name}, Found: ${filteredItems.length}`);
+        res.json(filteredItems);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // Get unassigned lots for manager's zones
 router.get('/unassigned-lots', async (req, res) => {
     try {
         const manager = await User.findById(req.user.id);
         const lots = await Lot.find({
-            status: 'unassigned'
-        }).populate('zoneId');
+            status: { $in: ['unassigned', 'created'] }
+        }).populate('zoneId').lean();
+
+        // Attach items to each lot
+        const lotsWithItems = await Promise.all(lots.map(async (lot) => {
+            const items = await Item.find({ lotId: lot._id });
+            return { ...lot, items };
+        }));
 
         // Filter lots that belong to cities/zones managed by this manager
-        // (Simplification: if manager has a zoneId, only show that zone's lots)
-        const filteredLots = manager.zoneId ? lots.filter(l => l.zoneId?._id.equals(manager.zoneId)) : lots;
+        // If manager has a zoneId, strict filter. If not (Admin/HQ Manager like 'Fleet Manager'), show all.
+        let filteredLots = lotsWithItems;
+        if (manager.zoneId) {
+            filteredLots = lotsWithItems.filter(l => l.zoneId && l.zoneId._id.toString() === manager.zoneId.toString());
+        }
+
+        console.log(`[Unassigned Lots] Manager: ${manager.name}, Zone: ${manager.zoneId}, Found: ${filteredLots.length}`);
 
         res.json(filteredLots);
     } catch (err) {
@@ -355,6 +396,94 @@ router.get('/driver/:id', async (req, res) => {
         const lots = await Lot.find({ driverId: driver._id }).populate('zoneId');
         res.json({ driver, lots });
     } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Check for assigned lots/routes, if none exist, assign dummy data (Lot + Items)
+router.post('/ensure-routes', async (req, res) => {
+    try {
+        const drivers = await User.find({ role: 'driver', managerId: req.user.id });
+
+        // Find best zone for dummy data
+        const zones = await Zone.find({ managerId: req.user.id });
+        let defaultZoneId = zones.length > 0 ? zones[0]._id : null;
+
+        if (!defaultZoneId) {
+            const anyZone = await Zone.findOne();
+            if (anyZone) defaultZoneId = anyZone._id;
+        }
+
+        const results = [];
+
+        for (const driver of drivers) {
+            // Check if driver already has an active Lot
+            const activeLot = await Lot.findOne({
+                driverId: driver._id,
+                status: { $in: ['assigned', 'on-route', 'in-progress'] }
+            });
+
+            if (activeLot) {
+                results.push({
+                    driverId: driver._id,
+                    driverName: driver.name,
+                    status: 'active',
+                    lotId: activeLot._id
+                });
+            } else {
+                // Create Dummy Lot
+                const newLot = new Lot({
+                    zoneId: defaultZoneId,
+                    driverId: driver._id,
+                    status: 'assigned',
+                    stopsCount: 2,
+                    estimatedEffort: 50,
+                    location: { lat: 11.0168, lng: 76.9558 },
+                    fairnessParams: {
+                        burdenScore: 1.0
+                    }
+                });
+                await newLot.save();
+
+                // Create 2 Dummy Items
+                const dummyItems = [
+                    {
+                        lotId: newLot._id,
+                        name: "Dummy Parcel 1",
+                        address: "123 Main St, Coimbatore",
+                        coordinates: { lat: 11.0168, lng: 76.9558 },
+                        customerName: "Auto User 1",
+                        customerPhone: "0000000000",
+                        status: 'pending'
+                    },
+                    {
+                        lotId: newLot._id,
+                        name: "Dummy Parcel 2",
+                        address: "456 Side Ave, Coimbatore",
+                        coordinates: { lat: 11.0200, lng: 76.9600 },
+                        customerName: "Auto User 2",
+                        customerPhone: "1111111111",
+                        status: 'pending'
+                    }
+                ];
+                await Item.insertMany(dummyItems);
+
+                // Update Driver
+                await User.findByIdAndUpdate(driver._id, { status: 'on-route' });
+
+                results.push({
+                    driverId: driver._id,
+                    driverName: driver.name,
+                    status: 'created',
+                    lotId: newLot._id,
+                    itemsCreated: 2
+                });
+            }
+        }
+
+        res.json({ msg: 'Ensure Routes Complete', results });
+    } catch (err) {
+        console.error(err);
         res.status(500).json({ error: err.message });
     }
 });

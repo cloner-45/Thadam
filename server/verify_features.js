@@ -5,7 +5,7 @@ const config = require('./config');
 
 const verify = async () => {
     try {
-        await mongoose.connect(config.MONGO_URI || 'mongodb://localhost:27017/thadam');
+        await mongoose.connect(config.MONGO_URI);
         console.log('✅ Connected to MongoDB');
 
         console.log('\n--- Verifying Driver Preferences (Autonomy) ---');
