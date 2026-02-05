@@ -1,0 +1,10 @@
+{
+    "name": "thadam-monorepo",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "client": "cd Frontend && npm run dev",
+        "server": "cd Backend && npm start",
+        "install-all": "cd Frontend && npm install && cd ../Backend && npm install"
+    }
+}
