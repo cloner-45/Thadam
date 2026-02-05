@@ -27,7 +27,7 @@ const AutonomyPage = () => {
 
     const fetchPreferences = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/driver/preferences');
+            const res = await axios.get('/api/driver/preferences');
             if (res.data) {
                 setBurdenTarget(res.data.burdenTarget || 1.0);
                 setPreferredZones(res.data.preferredZones || []);
@@ -42,7 +42,7 @@ const AutonomyPage = () => {
     const handleSave = async () => {
         setSaving(true);
         try {
-            await axios.post('http://localhost:5000/api/driver/preferences', {
+            await axios.post('/api/driver/preferences', {
                 burdenTarget,
                 preferredZones,
                 avoidedZones,

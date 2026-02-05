@@ -23,7 +23,7 @@ const FairnessPayPage = () => {
 
     const fetchData = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/driver/fairness');
+            const res = await axios.get('/api/driver/fairness');
             setData(res.data);
         } catch (err) {
             setData({

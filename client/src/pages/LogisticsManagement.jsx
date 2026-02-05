@@ -31,7 +31,7 @@ const LogisticsManagement = ({ onBack }) => {
         try {
             const token = localStorage.getItem('token');
             const config = { headers: { Authorization: `Bearer ${token}` } };
-            const mgrs = await axios.get('http://localhost:5000/api/admin/managers', config);
+            const mgrs = await axios.get('/api/admin/managers', config);
             setManagers(mgrs.data);
         } catch (err) { console.error('Error loading managers:', err); }
     };
@@ -43,27 +43,27 @@ const LogisticsManagement = ({ onBack }) => {
 
             if (activeTab === 'zones') {
                 const [res, mgrs] = await Promise.all([
-                    axios.get('http://localhost:5000/api/logistics/zones', config),
-                    axios.get('http://localhost:5000/api/admin/managers', config)
+                    axios.get('/api/logistics/zones', config),
+                    axios.get('/api/admin/managers', config)
                 ]);
                 setZones(res.data);
                 setManagers(mgrs.data);
             } else if (activeTab === 'lots') {
                 const [res, zonesRes] = await Promise.all([
-                    axios.get('http://localhost:5000/api/logistics/lots', config),
-                    axios.get('http://localhost:5000/api/logistics/zones', config)
+                    axios.get('/api/logistics/lots', config),
+                    axios.get('/api/logistics/zones', config)
                 ]);
                 setLots(res.data);
                 setZones(zonesRes.data);
             } else if (activeTab === 'items') {
                 const [res, lotsRes] = await Promise.all([
-                    axios.get('http://localhost:5000/api/logistics/items', config),
-                    axios.get('http://localhost:5000/api/logistics/lots', config)
+                    axios.get('/api/logistics/items', config),
+                    axios.get('/api/logistics/lots', config)
                 ]);
                 setItems(res.data);
                 setLots(lotsRes.data);
             } else if (activeTab === 'routes') {
-                const res = await axios.get('http://localhost:5000/api/logistics/routes', config);
+                const res = await axios.get('/api/logistics/routes', config);
                 setRoutes(res.data);
             }
         } catch (err) { console.error(err); }
@@ -73,7 +73,7 @@ const LogisticsManagement = ({ onBack }) => {
         e.preventDefault();
         try {
             const token = localStorage.getItem('token');
-            await axios.post('http://localhost:5000/api/logistics/zone', zoneForm, {
+            await axios.post('/api/logistics/zone', zoneForm, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setShowZoneModal(false);
@@ -86,7 +86,7 @@ const LogisticsManagement = ({ onBack }) => {
         e.preventDefault();
         try {
             const token = localStorage.getItem('token');
-            await axios.post('http://localhost:5000/api/logistics/lot', lotForm, {
+            await axios.post('/api/logistics/lot', lotForm, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setShowLotModal(false);
@@ -103,7 +103,7 @@ const LogisticsManagement = ({ onBack }) => {
         }
         try {
             const token = localStorage.getItem('token');
-            await axios.post('http://localhost:5000/api/logistics/item', itemForm, {
+            await axios.post('/api/logistics/item', itemForm, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setShowItemModal(false);
@@ -116,7 +116,7 @@ const LogisticsManagement = ({ onBack }) => {
         if (!confirm(`Delete this ${type}?`)) return;
         try {
             const token = localStorage.getItem('token');
-            await axios.delete(`http://localhost:5000/api/logistics/${type}/${id}`, {
+            await axios.delete(`/api/logistics/${type}/${id}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             fetchData();

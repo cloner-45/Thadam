@@ -28,7 +28,7 @@ const SupportPage = () => {
 
         setSubmitting(true);
         try {
-            await axios.post('http://localhost:5000/api/driver/support-ticket', {
+            await axios.post('/api/driver/support-ticket', {
                 type: selectedType,
                 description
             });

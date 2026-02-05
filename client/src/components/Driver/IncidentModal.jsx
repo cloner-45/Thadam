@@ -23,7 +23,7 @@ const IncidentModal = ({ type, onClose, onSubmit }) => {
                 return;
             }
 
-            await axios.post('http://localhost:5000/api/driver/report', { type, data });
+            await axios.post('/api/driver/report', { type, data });
             onSubmit();
             onClose();
         } catch (err) {

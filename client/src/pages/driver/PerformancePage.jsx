@@ -31,7 +31,7 @@ const PerformancePage = () => {
 
     const fetchData = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/driver/performance');
+            const res = await axios.get('/api/driver/performance');
             setData(res.data);
         } catch (err) {
             setData({

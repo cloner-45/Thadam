@@ -31,7 +31,7 @@ const ShiftSelector = ({ shifts, setShifts }) => {
         }
 
         try {
-            const res = await axios.post('http://localhost:5000/api/driver/shifts/select', { slot });
+            const res = await axios.post('/api/driver/shifts/select', { slot });
             setShifts(res.data);
         } catch (err) {
             console.error(err);

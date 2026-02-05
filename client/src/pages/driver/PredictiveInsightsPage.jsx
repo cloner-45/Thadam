@@ -19,8 +19,8 @@ const PredictiveInsightsPage = () => {
     const fetchData = async () => {
         try {
             const [forecastRes, risksRes] = await Promise.all([
-                axios.get('http://localhost:5000/api/driver/forecast'),
-                axios.get('http://localhost:5000/api/driver/route-risks')
+                axios.get('/api/driver/forecast'),
+                axios.get('/api/driver/route-risks')
             ]);
             setData({
                 tomorrowForecast: forecastRes.data,

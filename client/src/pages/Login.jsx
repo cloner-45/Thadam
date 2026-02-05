@@ -55,7 +55,7 @@ const Login = () => {
 
     const handleSeed = async () => {
         try {
-            await axios.post('http://localhost:5000/api/auth/seed');
+            await axios.post('/api/auth/seed');
             showAlert('Admin seeded: admin@logistics.com / admin123', 'success');
         } catch (err) { showAlert('Admin already exists or error.', 'error'); }
     };

@@ -92,7 +92,7 @@ const DriverDashboard = () => {
         const watchId = navigator.geolocation.watchPosition(
             (position) => {
                 setCurrentLoc({ lat: position.coords.latitude, lng: position.coords.longitude });
-                axios.post('http://localhost:5000/api/driver/location', {
+                axios.post('/api/driver/location', {
                     lat: position.coords.latitude,
                     lng: position.coords.longitude
                 }).catch(err => console.error("Failed to persist location:", err));
@@ -113,9 +113,9 @@ const DriverDashboard = () => {
     const fetchData = async () => {
         try {
             const [routeRes, metricsRes, shiftsRes] = await Promise.all([
-                axios.get('http://localhost:5000/api/driver/my-route'),
-                axios.get('http://localhost:5000/api/driver/metrics'),
-                axios.get('http://localhost:5000/api/driver/shifts')
+                axios.get('/api/driver/my-route'),
+                axios.get('/api/driver/metrics'),
+                axios.get('/api/driver/shifts')
             ]);
 
             setRoute(routeRes.data);
@@ -162,7 +162,7 @@ const DriverDashboard = () => {
         setChatLoading(true);
         try {
             const ctx = manualRouteCtx || route;
-            const res = await axios.post('http://localhost:5000/api/driver/chat', {
+            const res = await axios.post('/api/driver/chat', {
                 message: query,
                 context: {
                     routeId: ctx?._id,
@@ -188,7 +188,7 @@ const DriverDashboard = () => {
         try { await getLocation(); } catch (e) { console.warn(e); }
 
         try {
-            const res = await axios.post('http://localhost:5000/api/driver/focus/start', { lotId: route._id });
+            const res = await axios.post('/api/driver/focus/start', { lotId: route._id });
             setStartTime(res.data.startTime);
             setFocusMode(true);
             startLocationTracking();
@@ -205,7 +205,7 @@ const DriverDashboard = () => {
         setUser(prev => ({ ...prev, pointsScored: (prev.pointsScored || 0) + 50 }));
 
         try {
-            await axios.post(`http://localhost:5000/api/driver/stop/${route._id}/${activeStopIndex}/complete`, feedback);
+            await axios.post(`/api/driver/stop/${route._id}/${activeStopIndex}/complete`, feedback);
             if (activeStopIndex >= route.stops.length - 1) {
                 setShowCompletionModal(true);
             } else {
@@ -216,7 +216,7 @@ const DriverDashboard = () => {
 
     const handleFinalizeTrip = async (surveyData) => {
         try {
-            await axios.post(`http://localhost:5000/api/driver/trip/${route._id}/finalize`, surveyData);
+            await axios.post(`/api/driver/trip/${route._id}/finalize`, surveyData);
             setShowCompletionModal(false);
             setFocusMode(false);
             showAlert("Trip Completed! Great Job.", 'success');
